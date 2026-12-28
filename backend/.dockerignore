@@ -1,0 +1,10 @@
+.venv
+__pycache__
+*.pyc
+data
+uploads
+chroma_db
+bm25_index
+models
+.env
+*.log

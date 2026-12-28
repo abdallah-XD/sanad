@@ -1,0 +1,48 @@
+# RAG Document Assistant — Python Dependencies
+# Install: pip install -r requirements.txt
+
+# --- Web Framework ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0
+python-multipart>=0.0.18
+
+# --- HTTP Client ---
+httpx>=0.28.0
+
+# --- Configuration ---
+pydantic>=2.10.0
+pydantic-settings>=2.7.0
+python-dotenv>=1.0.0
+
+# --- Document Parsing (PDF / DOCX) ---
+pymupdf4llm>=0.0.17
+PyMuPDF>=1.25.0
+python-docx>=1.1.0
+
+
+# --- Vector Store ---
+chromadb>=1.0.0
+
+# --- Sparse Retrieval ---
+rank-bm25>=0.2.2
+
+# --- Reranking ---
+sentence-transformers>=3.4.0
+
+# --- Speech-to-Text ---
+faster-whisper>=1.1.0
+
+# --- Text-to-Speech (Arabic neural voices; used by app/services/speech/edge_tts.py) ---
+# NOTE: edge-tts calls Microsoft's cloud TTS service (not fully offline).
+edge-tts>=7.0.0
+# Optional local TTS adapter (app/services/speech/pyttsx3_tts.py — Windows-only,
+# NOT wired into the service container). Uncomment to use it:
+# pyttsx3>=2.98
+
+# --- OCR for scanned Arabic PDFs (used by app/services/parsing/ocr_fallback.py) ---
+# NOTE: easyocr pulls in torch/opencv — the Docker image will be multi-GB.
+easyocr>=1.7.2
+
+# --- Testing ---
+pytest>=8.0.0
+pytest-asyncio>=0.25.0

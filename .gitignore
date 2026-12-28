@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Data directories (local storage)
+backend/data/
+backend/uploads/
+backend/chroma_db/
+backend/bm25_index/
+
+# Models (downloaded locally)
+backend/models/
+
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Test artifacts
+tests/output/
+.pytest_cache/
+htmlcov/
+.coverage
+
+# --- Root-level local artifacts (added by audit 2026) ---
+# Local runtime data that must never be committed
+/uploads/
+/data/
+/chroma_db/
+/bm25_index/
+.vite/
+backend/scratch/
+backend/test_data/
+backend/metadata_db
+backend/pip_list.txt
+
+# Documents people add while using the app stay on their computer
+/*.docx
+/*.doc
+/*.pdf
