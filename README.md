@@ -19,7 +19,6 @@
 <p align="center">
   <a href="#what-it-does">What it does</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="#results">Results</a> ·
   <a href="#run-it">Run it</a> ·
   <a href="#privacy">Privacy</a>
 </p>
@@ -65,19 +64,6 @@ flowchart TB
 | Merging | Reciprocal rank fusion |
 | Server | FastAPI |
 | Interface | React and TypeScript, right to left |
-
-## Results
-
-Search by article number and by words, with no model of any kind, on 18 questions that were written before the search was tuned and only measured:
-
-| Questions | Right article first | In the first three |
-|---|---:|---:|
-| Naming an article (2) | 2 | 2 |
-| Formal Arabic (9) | 9 | 9 |
-| Egyptian Arabic (7) | 2 | 4 |
-| **All (18)** | **13** | **15** |
-
-Egyptian questions often share no words with a policy, which is what the search by meaning is for. Its own score is not here yet: `evaluation/evaluate_retrieval.py` prints it on a machine with the embedding model.
 
 ## Run it
 
