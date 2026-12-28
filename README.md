@@ -1,8 +1,32 @@
-# Sanad (سند)
+<p align="center">
+  <img src="docs/banner.webp" alt="Sanad: company policies answered in Arabic, with the article and page behind every answer" width="100%">
+</p>
 
-**Company policies, answered with the source.** Employees ask in formal Arabic or Egyptian, and Sanad answers from the company's own documents, naming the article and page behind every answer.
+<h1 align="center">Sanad · سند</h1>
 
-سند يجيب عن أسئلة الموظفين من لوائح الشركة ومستنداتها، بالفصحى أو العامية، ومع كل إجابة رقم المادة والصفحة.
+<p align="center">
+  <b>Company policies, answered with the source.</b><br>Employees ask in formal or Egyptian Arabic, and Sanad answers from the company’s own documents,<br>naming the article and page behind every answer.
+</p>
+
+<p align="center">
+  <a href="https://github.com/abdallah-XD/sanad/actions/workflows/ci.yml"><img src="https://github.com/abdallah-XD/sanad/actions/workflows/ci.yml/badge.svg" alt="Tests"></a>
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/ChromaDB-FF6F3C" alt="ChromaDB">
+  <img src="https://img.shields.io/badge/React-TypeScript-3178C6?logo=react&logoColor=white" alt="React and TypeScript">
+</p>
+
+<p align="center">
+  <a href="#what-it-does">What it does</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#results">Results</a> ·
+  <a href="#run-it">Run it</a> ·
+  <a href="#privacy">Privacy</a>
+</p>
+
+<p align="center" dir="rtl">
+  سند يجيب عن أسئلة الموظفين من لوائح الشركة ومستنداتها، بالفصحى أو العامية، ومع كل إجابة رقم المادة والصفحة.
+</p>
 
 ![The start screen, with a sample policy loaded and suggested questions](docs/start-screen.png)
 
@@ -19,10 +43,18 @@
 
 ## How it works
 
-```
-question ─┬─ names an article ───────────────► that article ─────────┐
-          ├─ search by meaning (vectors) ─┐                          ├─► language model ─► checks ─► answer + source
-          └─ search by words (BM25) ──────┴─ merged ranking (RRF) ───┘
+```mermaid
+flowchart TB
+  Q[Question<br>typed or spoken] -->|names an article| N[That article]
+  Q --> V[Search by meaning<br>vectors]
+  Q --> K[Search by words<br>BM25 for Arabic]
+  V --> M[Merged ranking<br>RRF]
+  K --> M
+  N --> L[Language model<br>hosted or local]
+  M --> L
+  L --> C{Numbers in the source?}
+  C -->|yes| A[Answer, article, page]
+  C -->|no| X[Rejected]
 ```
 
 | Part | Built with |
@@ -33,6 +65,19 @@ question ─┬─ names an article ──────────────�
 | Merging | Reciprocal rank fusion |
 | Server | FastAPI |
 | Interface | React and TypeScript, right to left |
+
+## Results
+
+Search by article number and by words, with no model of any kind, on 18 questions that were written before the search was tuned and only measured:
+
+| Questions | Right article first | In the first three |
+|---|---:|---:|
+| Naming an article (2) | 2 | 2 |
+| Formal Arabic (9) | 9 | 9 |
+| Egyptian Arabic (7) | 2 | 4 |
+| **All (18)** | **13** | **15** |
+
+Egyptian questions often share no words with a policy, which is what the search by meaning is for. Its own score is not here yet: `evaluation/evaluate_retrieval.py` prints it on a machine with the embedding model.
 
 ## Run it
 
@@ -83,3 +128,7 @@ The evaluation asks 50 questions about the sample policy and reports how often t
 ## Privacy
 
 With a hosted model, the question and the articles found leave your computer. Reading answers aloud uses Microsoft's online voices; set `ENABLE_VOICE_OUTPUT=false` to turn it off. With Ollama and voice output off, everything stays local.
+
+## Author
+
+[Abdallah El-Mallah](https://github.com/abdallah-XD)
