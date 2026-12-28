@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     rerank_top_k: int = Field(default=6, ge=1, le=50, description="Top-K after reranking")
     final_top_k: int = Field(default=6, ge=1, le=50, description="Final chunks sent to LLM")
     rrf_k: int = Field(default=60, ge=1, description="RRF constant (standard: 60)")
-    enable_reranker: bool = Field(default=True, description="Enable cross-encoder reranking")
+    enable_reranker: bool = Field(default=False, description="Cross-encoder reranking. The default model reads English only")
     reranker_model: str = Field(
         default="cross-encoder/ms-marco-MiniLM-L-6-v2",
         description="Cross-encoder reranker model name (English-only; disabled by default because the corpus is Arabic — hybrid BM25+dense retrieval is used instead)",

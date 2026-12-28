@@ -82,6 +82,44 @@ class StreamingContext:
     context_chars: int = 0
 
 
+MODEL_FAILURES = (
+    "Error: API Key is missing", "⚠️ API Error", "⚠️ API Request Timed Out", "⚠️ API Connection Error",
+    "عفواً، جميع نماذج الذكاء الاصطناعي",
+)
+
+
+def model_failed(answer: str) -> bool:
+    """True when the text came from the model client reporting a problem, not from the model."""
+    return answer.startswith(MODEL_FAILURES)
+
+
+def model_failed_response(answer: str, found: list[ScoredChunk]) -> QueryResponse:
+    """Say that the model is the problem, and still show the articles the search found."""
+    if answer.startswith("Error: API Key is missing"):
+        reason = "لم تُكتب إجابة لأن مفتاح نموذج اللغة غير مضاف. أضف API_KEY في ملف backend/.env ثم أعد تشغيل الخادم."
+    else:
+        reason = "لم تُكتب إجابة لأن نموذج اللغة غير متاح الآن. حاول مرة أخرى بعد قليل."
+    headings = list(dict.fromkeys(sc.chunk.section_heading for sc in found if sc.chunk.section_heading))
+    listed = "\n\nأقرب المواد إلى سؤالك:\n" + "\n".join(f"- {h}" for h in headings) if headings else ""
+    return QueryResponse(
+        answer=reason + listed,
+        confidence=ConfidenceLevel.LOW,
+        insufficient_information=False,
+        used_chunks=[
+            UsedChunk(
+                chunk_id=sc.chunk.chunk_id,
+                document_name=sc.chunk.document_name,
+                page_number=sc.chunk.page_number,
+                section_heading=sc.chunk.section_heading,
+                relevance_score=round(sc.score, 4),
+                text_preview=sc.chunk.text[:500],
+            )
+            for sc in found
+        ],
+        warning="The language model did not answer.",
+    )
+
+
 class QueryEngine:
     """Orchestrates the full RAG query pipeline."""
 
@@ -392,15 +430,10 @@ class QueryEngine:
             answer = await self._llm.generate(prompt, system_prompt=GROUNDED_ANSWER_SYSTEM_PROMPT)
         generation_time = (time.time() - t_gen) * 1000
 
-        # Check if generation failed with an API Error / Rate Limit
-        if answer.startswith("⚠️ API Error") or "Rate Limit" in answer or "Quota Exceeded" in answer or "Timed Out" in answer or "API Connection Error" in answer:
-            logger.error(f"LLM generation failed with API error: {answer}")
-            return QueryResponse(
-                answer=f"عفواً، حدث ضغط مؤقت على مزود خدمة الذكاء الاصطناعي (LLM API Rate Limit / Quota Exceeded). يرجى المحاولة مرة أخرى بعد ثوانٍ قليلة.\n\n[تفاصيل الخطأ: {answer}]",
-                confidence=ConfidenceLevel.LOW,
-                insufficient_information=False,
-                warning="LLM API Rate Limit or Error encountered.",
-            )
+        # A model that could not answer is not a document without an answer
+        if model_failed(answer):
+            logger.error(f"The language model did not answer: {answer}")
+            return model_failed_response(answer, final_chunks)
 
         # Append partial coverage warning to answer if applicable
         if partial_coverage_warning:
@@ -1108,15 +1141,8 @@ class QueryEngine:
                 insufficient_information=False,
             )
 
-        # Check for API error markers in the collected stream
-        if (full_answer.startswith("⚠️ API Error") or "Rate Limit" in full_answer
-                or "Quota Exceeded" in full_answer or "Timed Out" in full_answer):
-            return QueryResponse(
-                answer=f"عفواً، حدث ضغط مؤقت على مزود الذكاء الاصطناعي. يرجى المحاولة مرة أخرى.\n\n[{full_answer}]",
-                confidence=ConfidenceLevel.LOW,
-                insufficient_information=False,
-                warning="LLM API error during streaming.",
-            )
+        if model_failed(full_answer):
+            return model_failed_response(full_answer, ctx.final_chunks)
 
         answer = full_answer
         if ctx.partial_coverage_warning:

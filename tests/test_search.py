@@ -5,11 +5,16 @@ from pathlib import Path
 
 import pytest
 
+from app.schemas.query import QueryRequest
 from app.services.chunking.structure_aware_chunker import StructureAwareChunker
+from app.services.generation.context_builder import ContextBuilder
+from app.services.generation.response_validator import ResponseValidator
 from app.services.parsing.arabic_text_utils import legal_synonyms
 from app.services.parsing.multi_parser import MultiFormatParser
+from app.services.query_engine import QueryEngine
 from app.services.retrieval.bm25_retriever import BM25Retriever, light_stem
 from app.services.retrieval.dense_retriever import DenseRetriever
+from app.services.retrieval.hybrid_fusion import HybridFusion
 
 SAMPLE = Path(__file__).resolve().parents[1] / "samples" / "sample_regulation.docx"
 
@@ -76,3 +81,22 @@ def test_vector_search_is_skipped_without_a_real_model():
         is_semantic = False
 
     assert asyncio.run(DenseRetriever(HashOnly(), vector_store=None).retrieve("سؤال")) == []
+
+
+@pytest.mark.parametrize("question, number", [("مادة 21", "21"), ("ما نسبة الضمان النهائي؟", "18")])
+def test_a_missing_key_is_not_reported_as_a_missing_answer(keywords, question, number):
+    class NoKey:
+        async def generate(self, *args, **kwargs):
+            return "Error: API Key is missing in backend/.env file."
+
+    class HashOnly:
+        is_semantic = False
+
+    engine = QueryEngine(
+        DenseRetriever(HashOnly(), vector_store=None), keywords, HybridFusion(), None,
+        ContextBuilder(), NoKey(), ResponseValidator(), enable_reranker=False,
+    )
+    response = asyncio.run(engine.query(QueryRequest(question=question)))
+    assert "API_KEY" in response.answer
+    assert not response.insufficient_information
+    assert response.used_chunks[0].section_heading.startswith(f"المادة {number}")

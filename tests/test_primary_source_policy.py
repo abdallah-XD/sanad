@@ -1,4 +1,8 @@
+import asyncio
+from types import SimpleNamespace
+
 from app.core.interfaces import Chunk, ScoredChunk
+from app.services.primary_source import ensure_primary_source
 from app.services.query_engine import QueryEngine
 
 
@@ -46,3 +50,22 @@ def test_primary_source_filter_is_disabled_when_configured_off() -> None:
     results = [_scored("first.docx"), _scored("other.pdf")]
 
     assert engine._filter_primary_source(results) == results
+
+
+def test_app_still_starts_when_the_first_document_cannot_be_indexed(tmp_path) -> None:
+    source = tmp_path / "rules.docx"
+    source.write_bytes(b"content")
+    calls = []
+
+    async def ingest_file(**kwargs):
+        calls.append(kwargs["original_filename"])
+        raise ConnectionError("the embedding server is not running")
+
+    settings = SimpleNamespace(primary_source_enabled=True, primary_source_path=str(source), primary_source_filename="rules.docx")
+    container = SimpleNamespace(
+        get_document_manager=lambda: SimpleNamespace(list_documents=list),
+        get_ingestion_service=lambda: SimpleNamespace(ingest_file=ingest_file),
+    )
+
+    asyncio.run(ensure_primary_source(settings=settings, container=container))
+    assert calls == ["rules.docx"]
