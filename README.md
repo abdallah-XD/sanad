@@ -4,6 +4,8 @@
 
 سند يجيب عن أسئلة الموظفين من لوائح الشركة ومستنداتها، بالفصحى أو العامية، ومع كل إجابة رقم المادة والصفحة.
 
+![The start screen, with a sample policy loaded and suggested questions](docs/start-screen.png)
+
 ## What it does
 
 - **Reads the documents a company already has.** PDF and Word files are split by article (المادة), keeping each one's number, title, chapter and page.
@@ -45,7 +47,13 @@ copy ..\.env.example .env         # Linux and macOS: cp ../.env.example .env
 uvicorn app.main:app --port 8000
 ```
 
-Put your key in `backend/.env` as `API_KEY`, or set `LLM_PROVIDER=ollama` to use a local model. The first start downloads the multilingual embedding model once (about 470 MB) and indexes the sample policy. Then, in a second terminal:
+Before the last command, set two things in `backend/.env`:
+
+- **The language model:** put your key in `API_KEY`, or set `LLM_PROVIDER=ollama` to use a local one.
+- **Who may use it:** choose a password in `APP_ACCESS_TOKEN` and the page will ask for it. If only
+  you can reach the app, set `ALLOW_UNAUTHENTICATED_LOCAL=true` instead. With neither, every request is refused.
+
+The first start downloads the multilingual embedding model once (about 470 MB) and indexes the sample policy. Then, in a second terminal:
 
 ```bash
 cd frontend

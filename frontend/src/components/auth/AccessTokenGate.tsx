@@ -1,4 +1,4 @@
-import { FormEvent, ReactNode, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import { getAccessToken, setAccessToken } from "../../services/api";
 
 type Props = { children: ReactNode };

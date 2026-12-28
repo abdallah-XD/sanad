@@ -1199,7 +1199,9 @@ a:hover {
 body.no-scroll { overflow: hidden; }
 
 /* ── Empty state hero ── */
-.empty-hero { max-width: 850px; margin: 0 auto; padding: 0 1rem; width: 100%; }
+.empty-hero { max-width: 850px; margin: 0 auto; padding: 0.5rem 1rem 1rem; width: 100%; height: auto; min-height: 100%; }
+.empty-hero svg { margin-bottom: 0; color: inherit; opacity: 1; }
+.empty-hero h3.suggestions-divider { font-size: var(--font-size-sm); margin-bottom: 0.75rem; }
 .empty-header { text-align: center; margin-bottom: 1.25rem; }
 .empty-logo { width: 70px; height: 70px; border-radius: 20px; margin: 0 auto 1rem; box-shadow: 0 8px 24px rgba(45, 212, 191, 0.3); overflow: hidden; }
 .empty-logo img { width: 100%; height: 100%; object-fit: cover; }
