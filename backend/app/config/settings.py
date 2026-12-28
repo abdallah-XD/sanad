@@ -1,5 +1,5 @@
 """
-RAG Document Assistant — Centralized Configuration.
+Sanad — Centralized Configuration.
 
 All application settings loaded from environment variables with sensible defaults.
 Uses pydantic-settings for validation and type coercion.

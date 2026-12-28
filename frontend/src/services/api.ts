@@ -1,5 +1,5 @@
 /**
- * API client for the RAG Document Assistant backend.
+ * API client for the Sanad backend.
  * Thin wrapper around fetch with error handling.
  */
 

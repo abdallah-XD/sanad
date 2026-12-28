@@ -1,5 +1,5 @@
 """
-RAG Document Assistant — FastAPI Application Entry Point.
+Sanad — FastAPI Application Entry Point.
 
 Local-first, privacy-first AI document assistant for PDF question answering
 with text and voice input/output.
@@ -24,8 +24,8 @@ logging.basicConfig(
 settings = get_settings()
 
 app = FastAPI(
-    title="RAG Document Assistant",
-    description="Local AI-powered PDF document question answering with text and voice I/O",
+    title="Sanad",
+    description="Answers questions from a company's own documents and names the source",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -46,7 +46,7 @@ app.include_router(api_router)
 @app.get("/")
 async def root():
     return {
-        "app": "RAG Document Assistant",
+        "app": "Sanad",
         "version": "1.0.0",
         "docs": "/docs",
         "health": "/api/health",

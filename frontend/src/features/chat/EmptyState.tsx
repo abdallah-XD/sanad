@@ -38,7 +38,7 @@ const SUGGESTED_QUESTIONS = [
 ];
 
 const FEATURES = [
-  { icon: <Search size={13} />, label: 'بحث في نص المستند' },
+  { icon: <Search size={13} />, label: 'بحث بالمعنى وبالكلمات' },
   { icon: <Scale size={13} />, label: 'رقم المادة مع كل إجابة' },
   { icon: <FileText size={13} />, label: 'ملفات PDF وWord' },
   { icon: <Mic size={13} />, label: 'سؤال بالصوت' },
@@ -52,7 +52,7 @@ export function EmptyState({ onSelectSuggestion }: EmptyStateProps) {
         <div className="empty-logo">
           <img src="/logo.svg" alt="" />
         </div>
-        <h2 className="empty-title">مساعد اللوائح والمستندات العربية</h2>
+        <h2 className="empty-title">سند، مساعد مستندات الشركات</h2>
         <p className="empty-desc">
           اسأل عن اللائحة التجريبية الموجودة، أو ارفع ملف PDF أو Word وابدأ منه. كل إجابة تأتي من نص المستند.
         </p>

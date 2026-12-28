@@ -3,7 +3,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: rag-backend
+    container_name: sanad-backend
     ports:
       - "8000:8000"
     env_file:
@@ -41,7 +41,7 @@ services:
         # Browser calls the backend directly on the published host port.
         # Keep in sync with backend ALLOWED_ORIGINS above.
         VITE_API_BASE: http://localhost:8000
-    container_name: rag-frontend
+    container_name: sanad-frontend
     ports:
       - "5173:80"
     depends_on:

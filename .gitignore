@@ -66,3 +66,6 @@ backend/pip_list.txt
 /*.docx
 /*.doc
 /*.pdf
+
+# Written by evaluation/evaluate_retrieval.py
+/evaluation/results.json

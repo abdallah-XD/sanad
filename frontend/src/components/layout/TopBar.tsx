@@ -35,8 +35,8 @@ export function TopBar({
       <div className="topbar-title">
         <img src="/logo.svg" alt="" className="topbar-logo" />
         <div className="topbar-title-text">
-          <span className="topbar-name">مساعد المستندات</span>
-          <span className="topbar-subtitle">إجابات من نص اللائحة، مع رقم المادة</span>
+          <span className="topbar-name">سند</span>
+          <span className="topbar-subtitle">إجابات من مستندات شركتك، ومعها المصدر</span>
         </div>
       </div>
 

@@ -1,9 +1,9 @@
-# RAG Document Assistant — Windows Setup Script
+# Sanad — Windows Setup Script
 # Run: powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 
 Write-Host ""
 Write-Host "============================================" -ForegroundColor Cyan
-Write-Host "  RAG Document Assistant — Setup Script"
+Write-Host "  Sanad — Setup Script"
 Write-Host "============================================" -ForegroundColor Cyan
 Write-Host ""
 

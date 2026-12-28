@@ -1,4 +1,4 @@
-# RAG Document Assistant — SLIM dependencies for Hugging Face Space deployment.
+# Sanad — SLIM dependencies for Hugging Face Space deployment.
 # Excludes easyocr (torch, multi-GB) and faster-whisper (voice input) to keep
 # the Docker image small and builds fast. OCR for scanned PDFs and voice INPUT
 # are unavailable in this deployment; text QA + voice OUTPUT (edge-tts) work.

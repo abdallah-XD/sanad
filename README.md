@@ -1,45 +1,36 @@
-# Arabic Document Assistant
+# Sanad (سند)
 
-Ask an Arabic regulation or policy a question, in formal Arabic or Egyptian, and get an answer built only from its text, with the article number and page it came from.
+**Company policies, answered with the source.** Employees ask in formal Arabic or Egyptian, and Sanad answers from the company's own documents, naming the article and page behind every answer.
 
-مساعد يجيب عن أسئلتك من نص اللائحة أو المستند العربي نفسه، بالفصحى أو العامية، ويذكر رقم المادة والصفحة.
+سند يجيب عن أسئلة الموظفين من لوائح الشركة ومستنداتها، بالفصحى أو العامية، ومع كل إجابة رقم المادة والصفحة.
 
 ## What it does
 
-- Reads PDF and Word files and splits them by article (المادة), keeping each article's number, title, chapter and page.
-- Finds an article directly when the question names its number, in Arabic or Western digits.
-- Otherwise searches the text with Arabic keyword search (BM25). When an embedding model is installed it also searches by meaning, and merges both rankings.
-- Sends only the articles it found to the language model, then rejects an answer whose numbers do not appear in them.
-- Says that the document has no answer when it finds nothing suitable.
-- Accepts spoken questions (Whisper, on the computer) and can read answers aloud.
+- **Reads the documents a company already has.** PDF and Word files are split by article (المادة), keeping each one's number, title, chapter and page.
+- **Searches in three ways and merges the results:**
+  - by article number, when the question names one (المادة 21، مادة ٢١),
+  - by meaning, comparing the question and the text as multilingual vectors,
+  - by matching words, with BM25 tuned for Arabic: one spelling per letter, question words ignored, and forms of a word brought together (المورد، الموردين، وموردون).
+- **Answers only from what it found.** An answer that contains a number missing from the source text is rejected, and when the documents have no answer it says so.
+- **Listens and speaks.** Questions can be spoken (Whisper, on the computer) and answers read aloud.
+- **Runs hosted or fully local.** The language model can be an API or a local model through Ollama.
 
-The language model can be a hosted one or a local one through Ollama.
+## How it works
 
-## How well it finds the right article
-
-Measured on the sample regulation in [`samples/`](samples), 27 articles, with keyword search only and no language model. The question sets are in [`evaluation/`](evaluation).
-
-| Questions | Right article first | In the first three |
-|---|---|---|
-| Tuning set, 32 questions, used while improving the search | 78.1% | 90.6% |
-| Final set, 18 questions, written before the keyword search was changed and only measured | 72.2% | 83.3% |
-| – formal Arabic (9) | 100% | 100% |
-| – Egyptian (7) | 28.6% | 57.1% |
-| – by article number (2) | 100% | 100% |
-
-Before the changes, the tuning set stood at 59.4% first and 75.0% in the first three. Most of the gain came from three things: reading chapters from the document instead of assuming them, ignoring question words, and matching the forms of a word (المورد، الموردين، وموردون).
-
-Limits worth knowing:
-
-- The sets are small and written by one person for one document, so treat the figures as a check on changes, not as a promise for other documents.
-- Egyptian questions that share no words with the article ("ناخده؟" for "يُقبل") are where keyword search fails. Search by meaning is meant to cover this, but it has not been measured yet.
-- Answer quality depends on the language model and is not measured here.
-
-Run it again, without any API key:
-
-```bash
-python evaluation/evaluate_retrieval.py
 ```
+question ─┬─ names an article ───────────────► that article ─────────┐
+          ├─ search by meaning (vectors) ─┐                          ├─► language model ─► checks ─► answer + source
+          └─ search by words (BM25) ──────┴─ merged ranking (RRF) ───┘
+```
+
+| Part | Built with |
+|---|---|
+| Documents to articles | PyMuPDF, python-docx, EasyOCR for scans |
+| Search by meaning | sentence-transformers, ChromaDB |
+| Search by words | BM25 with an Arabic tokenizer |
+| Merging | Reciprocal rank fusion |
+| Server | FastAPI |
+| Interface | React and TypeScript, right to left |
 
 ## Run it
 
@@ -54,7 +45,7 @@ copy ..\.env.example .env         # Linux and macOS: cp ../.env.example .env
 uvicorn app.main:app --port 8000
 ```
 
-Put your key in `backend/.env` as `API_KEY`, or set `LLM_PROVIDER=ollama` to use a local model. The sample regulation is indexed on the first start. Then, in a second terminal:
+Put your key in `backend/.env` as `API_KEY`, or set `LLM_PROVIDER=ollama` to use a local model. The first start downloads the multilingual embedding model once (about 470 MB) and indexes the sample policy. Then, in a second terminal:
 
 ```bash
 cd frontend
@@ -64,31 +55,22 @@ npm run dev
 
 Open http://localhost:5173.
 
-`backend/requirements-slim.txt` leaves out the embedding model, OCR and Whisper, for a small server. The app then uses keyword search only.
+For a small server, `backend/requirements-slim.txt` leaves out the embedding model, OCR and Whisper. Sanad then searches by article number and by words only, which is weaker on Egyptian questions that share no words with the text.
 
-## Tests
+## Tests and evaluation
 
 ```bash
 cd backend
 python -m pytest ../tests
+cd ..
+python evaluation/evaluate_retrieval.py
 ```
 
-## How it is put together
+The evaluation asks 50 questions about the sample policy and reports how often the right article comes first, for each kind of search. It needs no API key.
 
-```
-question ─┬─ names an article ──────────────► that article
-          └─ keyword search ─┐
-             search by meaning ┴─ merged ranking ─► articles ─► language model ─► checks ─► answer with sources
-```
+## The sample
 
-- `backend/app/services/parsing`, `chunking`: file to text to articles
-- `backend/app/services/retrieval`: BM25, vectors (ChromaDB) and the merge (reciprocal rank fusion)
-- `backend/app/services/generation`: prompt, model calls and the checks on the answer
-- `frontend`: React and TypeScript, right to left
-
-## About the sample
-
-`samples/sample_regulation.docx` is an invented purchasing regulation for a company that does not exist, written for this project by [`samples/make_sample.py`](samples/make_sample.py).
+`samples/sample_regulation.docx` is an invented purchasing policy for a company that does not exist, written for this project by [`samples/make_sample.py`](samples/make_sample.py). Replace it with your own documents from the interface.
 
 ## Privacy
 

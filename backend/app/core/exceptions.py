@@ -1,5 +1,5 @@
 """
-Custom exception classes for the RAG Document Assistant.
+Custom exception classes for the Sanad.
 
 Provides structured, domain-specific errors that propagate meaningful
 messages to the API layer for user-friendly error responses.

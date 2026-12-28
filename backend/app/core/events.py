@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
 
     # --- Startup ---
-    logger.info("Starting RAG Document Assistant...")
+    logger.info("Starting Sanad...")
 
     # Ensure all data directories exist
     settings.get_data_path()
@@ -55,7 +55,7 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.warning(f"Could not verify LLM availability: {e}")
 
-    logger.info("RAG Document Assistant started successfully.")
+    logger.info("Sanad started successfully.")
 
     # --- Crash recovery: documents stuck in a transient state from a previous
     # run (e.g. killed mid-ingestion) would otherwise stay "parsing" forever. ---
@@ -79,6 +79,6 @@ async def lifespan(app: FastAPI):
     yield
 
     # --- Shutdown ---
-    logger.info("Shutting down RAG Document Assistant...")
+    logger.info("Shutting down Sanad...")
     container.cleanup()
     logger.info("Shutdown complete.")

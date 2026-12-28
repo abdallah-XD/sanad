@@ -1,4 +1,4 @@
-# RAG Document Assistant — Python Dependencies
+# Sanad — Python Dependencies
 # Install: pip install -r requirements.txt
 
 # --- Web Framework ---

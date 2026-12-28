@@ -158,7 +158,7 @@ class APILLMGenerator(LLMProvider):
         # Add OpenRouter headers
         if "openrouter" in self.base_url or self.api_key.startswith("sk-or-v1-"):
             headers["HTTP-Referer"] = "http://localhost:5173"
-            headers["X-Title"] = "Arabic Document Assistant"
+            headers["X-Title"] = "Sanad"
 
         openai_url = (
             f"{self.base_url}/chat/completions"
@@ -287,7 +287,7 @@ class APILLMGenerator(LLMProvider):
         }
         if "openrouter" in self.base_url or self.api_key.startswith("sk-or-v1-"):
             headers["HTTP-Referer"] = "http://localhost:5173"
-            headers["X-Title"] = "Arabic Document Assistant"
+            headers["X-Title"] = "Sanad"
 
         openai_url = (
             f"{self.base_url}/chat/completions"
